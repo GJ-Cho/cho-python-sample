@@ -21,7 +21,7 @@ import numpy as np
 from rtde import rtde, rtde_config
 from scipy.spatial.transform import Rotation
 
-IP_ROBOT = "192.168.56.101"  # Replace with your robot's IP address
+IP_ROBOT = "192.0.2.10"  # Placeholder (RFC 5737 documentation address). Replace with your robot's IP address
 SAVE_DIR = Path("dataset")  # Replace with your desired save directory
 
 def _write_robot_state(

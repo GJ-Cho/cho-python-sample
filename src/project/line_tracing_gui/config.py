@@ -12,7 +12,7 @@ from PyQt5.QtCore import QSettings
 ORG_NAME = "Zivid"
 APP_NAME = "LineTracingGUI"
 
-DEFAULT_ROBOT_IP = "192.168.1.10"
+DEFAULT_ROBOT_IP = "192.0.2.10"  # Placeholder (RFC 5737 documentation address). Set your robot IP in the GUI.
 
 # Which robot pose the hand-eye calibration was performed against. The robot reports
 # getActualTCPPose(), i.e. the TCP pose, so a flange-based calibration needs the TCP

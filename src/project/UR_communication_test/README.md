@@ -19,7 +19,7 @@ python universal_robots_comm_test.py
 로봇 IP는 스크립트 상단 `IP_ROBOT` 상수에서 직접 수정합니다.
 
 ```python
-IP_ROBOT = "192.168.56.101"  # 실제 로봇 IP로 변경
+IP_ROBOT = "192.0.2.10"  # 예시 주소(RFC 5737). 실제 로봇 IP로 변경
 ```
 
 ## 동작 흐름
