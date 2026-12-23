@@ -13,8 +13,8 @@ calibration, robot vision, ROS 연동, Python/C++ 샘플 코드.
 Zivid API를 쓰는 코드를 작성·수정하기 전에 아래 순서를 따른다.
 
 1. **`ZividAPI.md`를 먼저 읽는다.** 버전 기준, 핵심 API 패턴, 작업별 샘플 위치, 자주 틀리는 점이 정리되어 있다.
-2. **설치된 버전을 확인한다.** `python -c "import zivid; print(zivid.__version__, zivid.SDKVersion.full)"`
-   설치 버전이 코드의 기준이다. GitHub master가 더 최신이면 해당 버전 태그의 샘플을 본다.
+2. **최신 정식 SDK를 기준으로 하고, 설치된 버전을 확인한다.** `python -c "import zivid; print(zivid.__version__, zivid.SDKVersion.full)"`
+   설치 버전이 최신보다 낮으면 업그레이드할지 먼저 묻는다. 올릴 수 없는 환경이면 그 버전에 맞추고 해당 버전 태그의 샘플을 본다.
 3. **Knowledge Base로 개념·설정을 확인한다.** (아래 "우선 참고 자료" 1번)
 4. **코딩 직전에 공식 샘플에서 실제 사용법을 확인한다.**
    먼저 로컬 클론(`C:\Zivid\zivid-python-samples` 등)을 grep하고, 로컬에 없을 때만 https://github.com/zivid 를 본다.
