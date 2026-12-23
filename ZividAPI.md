@@ -7,7 +7,7 @@
 ## 0. 버전 기준 (가장 먼저 확인)
 
 - 기준: **최신 정식 SDK**(2026-12-23 확인: **2.19.0**). 새 코드는 최신 버전에 맞춰 쓴다. zivid-python은 SDK와 같은 버전 번호를 쓴다(예: 2.19.0, 패치 시 2.18.0.1처럼 끝에 숫자가 붙는다).
-- 로컬 클론(`C:\Zivid\zivid-python-samples`)이 이 버전보다 오래됐으면 `git pull`로 먼저 갱신한다.
+- 로컬 클론(`C:\Zivid\zivid-python-samples`)은 쓸 버전에 맞춘다. 최신 기준이면 `git pull`, 낮은 버전이면 그 버전 태그를 checkout한다.
 - 코드를 실행할 환경의 버전도 작성 전에 확인한다. 최신보다 낮으면 업그레이드할지 먼저 묻고, 올릴 수 없으면 그 환경의 버전에 맞춘다:
   ```
   python -c "import zivid; print(zivid.__version__, zivid.SDKVersion.full)"
@@ -21,7 +21,7 @@
 1. **이 파일** — 기본 패턴과 샘플 위치.
 2. **Zivid Knowledge Base** — 개념, 설정값 의미, 튜토리얼. https://support.zivid.com/en/latest/
 3. **로컬 클론 grep** — `C:\Zivid\zivid-python-samples` (C#: `C:\Zivid\zivid-csharp-samples`, HALCON: `C:\Zivid\zivid-halcon-samples`, Isaac Sim: `C:\Zivid\zivid-isaac-sim`).
-   웹보다 빠르고 토큰이 적으며 버전이 고정돼 있다. 아래 4장 인덱스로 관련 파일 1~2개만 연다.
+   웹보다 빠르고 토큰이 적다. 클론의 버전은 0장대로 먼저 맞춘다. 아래 4장 인덱스로 관련 파일 1~2개만 연다.
 4. **GitHub (https://github.com/zivid)** — 로컬에 없는 레포(`zivid-python`, `zivid-cpp-samples`, `zivid-ros` 등)이거나 최신 변경을 확인할 때만.
    파일은 `github.com/.../blob/...` 페이지 대신 `raw.githubusercontent.com` 경로로 읽는다(HTML 껍데기 없이 원문만 옴).
    `zivid-python` 레포에서는 README와 Python 모듈 계층만 보고 `src`(C++ 바인딩), `cmake`, `continuous-integration`, `test`는 건너뛴다.
@@ -46,16 +46,16 @@ Camera ──showImage()──> Projector
 ```python
 import zivid
 
-app = zivid.Application()  # 다른 Zivid 클래스보다 먼저 생성하고, 사용하는 동안 살려둔다
+app = zivid.Application()  # 다른 Zivid 클래스보다 먼저 한 번 만든다. release()하거나 with 블록을 나오면 모두 무효가 된다
 camera = app.connect_camera()                                    # 첫 번째 사용 가능한 카메라
 camera = app.connect_camera(serial_number="2020C0DE")
 camera = app.connect_camera(address=zivid.CameraAddress("172.28.60.5"))  # IP 또는 hostname
 for cam in app.cameras():                                        # 탐색
     print(cam.info.serial_number, cam.state.network.ipv4.address, cam.state.status)
 camera.disconnect()
-camera = app.create_file_camera("path/to/FileCameraZivid2PlusMR60.zfc")  # 카메라 없이 개발할 때
+camera = app.create_file_camera(zivid.Frame("FrameWithDiagnostics.zdf"))  # 카메라 없이 개발할 때
 ```
-- `create_file_camera()`에 `.zfc` 경로를 넘기는 방식은 deprecated이고 SDK 3.0에서 없어진다. 새 코드는 `Settings.Diagnostics.Enabled`를 켜고 찍은 `Frame`을 넘긴다: `app.create_file_camera(zivid.Frame("Frame.zdf"))`
+- `create_file_camera()`에 `.zfc` 경로를 넘기는 방식은 deprecated이고 SDK 3.0에서 없어진다. 새 코드는 위처럼 `Frame`을 넘긴다. 그 프레임은 `settings.diagnostics.enabled = True`로 찍은 것이어야 한다.
 
 ### 캡처
 ```python
@@ -111,7 +111,8 @@ camera.info, camera.state, camera.state.temperature
 | 연결 방법 전체 | `camera/basic/connect.py` |
 | YML 설정으로 캡처 | `camera/basic/capture_with_settings_from_yml.py` |
 | 설정 전체 항목 예시 | `camera/basic/capture_hdr_complete_settings.py` |
-| 파일 카메라 | `camera/basic/capture_from_file_camera.py` |
+| 파일 카메라 (Frame 방식, 권장) | `camera/basic/create_file_camera_from_zdf_with_diagnostics.py` |
+| 파일 카메라 (`.zfc`, deprecated) | `camera/basic/capture_from_file_camera.py` |
 | 2D/3D 분리 캡처, 모델별 샘플링 | `camera/advanced/capture_2d_and_3d.py` |
 | 2D 전용 캡처(`capture_2d`) | `applications/advanced/capture_undistort_2d.py` |
 | 버전·카메라 정보·온도 | `camera/info_util_other/camera_info.py` |
@@ -136,7 +137,7 @@ camera.info, camera.state, camera.state.temperature
 
 ## 5. 자주 틀리는 점
 
-- `zivid.Application()` 없이 다른 Zivid 객체를 만들거나, Application이 먼저 소멸되면 실패한다.
+- `zivid.Application()` 없이 다른 Zivid 객체를 만들거나, `release()`를 부르거나 `with` 블록을 나온 뒤에 쓰면 실패한다. 한 인스턴스에서 `release()`하면 다른 인스턴스도 무효가 된다.
 - 포인트 클라우드 좌표 단위는 **mm**다. 로봇/ROS 쪽이 m이면 변환을 명시한다.
 - 유효하지 않은 점은 NaN으로 들어온다. 통계·피팅 전에 NaN을 걸러낸다.
 - 컬러는 `rgba`와 `rgba_srgb`가 있다. 표시·저장용은 샘플처럼 sRGB 쪽을 쓴다.
